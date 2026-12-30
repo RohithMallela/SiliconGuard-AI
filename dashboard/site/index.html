@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>SiliconGuard AI · Research dashboard</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header class="shell">
+  <a class="brand" href="https://github.com/RohithMallela/SiliconGuard-AI"><span class="mark" aria-hidden="true">SG</span> SiliconGuard AI</a>
+  <div class="controls"><label><span data-i="2">Language</span><select id="language"></select></label><button id="theme" type="button" data-i="3">Theme</button></div>
+</header>
+<main class="shell">
+  <section class="hero"><div><p class="eyebrow" data-i="0">Research prototype</p><h1>SiliconGuard AI</h1><p data-i="1">No verified ASIC release. Source progress is not engineering verification.</p><a class="link" href="https://github.com/RohithMallela/SiliconGuard-AI" data-i="13">Open repository</a></div><div class="chip" aria-hidden="true"><span>SG</span><small>RTL → GDSII</small></div></section>
+  <section class="stats"><article><small data-i="8">Milestones</small><strong>15</strong></article><article><small data-i="6">Partial</small><strong id="partialCount">10</strong></article><article><small data-i="7">Planned</small><strong id="plannedCount">5</strong></article><article><small data-i="14">Evidence</small><strong class="small" data-i="12">No measured chip results</strong></article></section>
+  <section class="panel"><div class="panelhead"><h2 data-i="8">Milestones</h2><div class="controls"><label class="search"><span data-i="4">Search milestones</span><input id="search" type="search" autocomplete="off"></label><select id="filter" aria-label="Filter"><option value="all" data-i="5">All</option><option value="partial" data-i="6">Partial</option><option value="planned" data-i="7">Planned</option></select></div></div><div id="milestones" class="milestones" aria-live="polite"></div></section>
+  <section class="panel"><div class="panelhead"><h2 data-i="9">GitHub Actions</h2><button id="refresh" type="button" data-i="10">Refresh</button></div><p class="muted" data-i="18">Workflow status is not chip signoff.</p><div id="runs" aria-live="polite"></div></section>
+  <section class="panel"><h2 data-i="14">Evidence</h2><p data-i="12">No measured chip results</p><p class="muted" data-i="20">Repository evidence only</p><a href="https://github.com/RohithMallela/SiliconGuard-AI/blob/main/docs/STATUS.md">docs/STATUS.md</a> · <a href="https://github.com/RohithMallela/SiliconGuard-AI/actions">GitHub Actions</a></section>
+</main>
+<footer class="shell">MIT · SiliconGuard AI · RTL / STA / PDN / ECO</footer>
+</body></html>
