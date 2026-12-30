@@ -29,6 +29,14 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/openlane-env"
           "$RUNNER_TEMP/openlane-env/bin/python" -m pip install openlane==2.3.10
           "$RUNNER_TEMP/openlane-env/bin/python" -m pip show openlane
+      - name: Prefetch exact Sky130 PDK on host
+        timeout-minutes: 20
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/openlane-env/bin/volare" enable --pdk sky130 0fe599b2afb6708d281543108caf8310912f54af
+          test -d "$HOME/.volare/sky130A"
       - name: Run official OpenLane smoke test
         run: |
           set -euo pipefail
