@@ -1,0 +1,9 @@
+{
+  "DESIGN_NAME": "sg_mac",
+  "VERILOG_FILES": [
+    "dir::sg_mac.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 25,
+  "FP_CORE_UTIL": 35
+}

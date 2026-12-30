@@ -1,0 +1,3 @@
+# Status — partial foundation
+
+M00 open: prior-art and feasibility review completed initially; pinned toolchain, comprehensive novelty and frozen protocol pending. M01 partial: upstream EDA smoke queued and CI defined. M02 partial: two original RTL modules and directed benches committed; GitHub simulation results pending. M07/M08 partial: deterministic policy and fixture ranking; no authenticated EDA metrics or real ECO execution. M03–M06 and M09–M14 are not closed. No verified GDS, timing closure, power-integrity improvement, or dashboard deployment is claimed. All experimental budgets are provisional. Retain MIT license as in initial repository.
