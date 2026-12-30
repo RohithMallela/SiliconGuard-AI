@@ -1,0 +1,10 @@
+{
+  "status": "UNVERIFIED_DO_NOT_TREAT_AS_LOCK",
+  "python_target": "3.12",
+  "openlane_pilot": "2.3.10",
+  "openroad": null,
+  "pdk": "sky130A",
+  "pdk_revision": null,
+  "container_digest": null,
+  "note": "Verify exact compatible revisions after actual smoke test."
+}

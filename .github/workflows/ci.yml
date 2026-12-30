@@ -14,21 +14,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y iverilog tcl
       - run: python -m pip install pytest==9.0.2
       - run: python -m pytest -q --junitxml=software-tests.xml
-      - name: Run actual RTL simulations
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p .sg-work
-          for design in sg_alu32 sg_mac; do
-            iverilog -g2012 -s tb -o ".sg-work/$design.vvp" "rtl/$design/$design.v" "testbenches/${design}_tb.v"
-            vvp ".sg-work/$design.vvp" | tee ".sg-work/$design.log"
-            grep -x PASS ".sg-work/$design.log"
-          done
+      - run: make sim-alu sim-mac
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-evidence
           path: |
             software-tests.xml
-            .sg-work/*.log
+            evidence/**/*.log
           retention-days: 7

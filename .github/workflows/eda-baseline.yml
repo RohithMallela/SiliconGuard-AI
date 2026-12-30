@@ -1,0 +1,43 @@
+name: SiliconGuard ALU physical baseline
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["EDA cloud feasibility"]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: silicon-baseline
+  cancel-in-progress: false
+jobs:
+  baseline:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: df -h && free -h && docker version
+      - run: python -m pip install openlane==2.3.10
+      - name: Execute original ALU baseline
+        run: PYTHONPATH=src python -m siliconguard.cli baseline --design sg_alu32 --dockerized --timeout 6600 --output evidence/baseline-alu
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          df -h
+          echo 'No verified release is claimed: this job checks tool execution and artifact presence only.' >> "$GITHUB_STEP_SUMMARY"
+          if test -d evidence; then du -sh evidence; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alu-baseline-evidence
+          retention-days: 7
+          path: |
+            evidence/baseline-alu/flow.log
+            evidence/baseline-alu/manifest.json
+            evidence/baseline-alu/runs/baseline/final/**

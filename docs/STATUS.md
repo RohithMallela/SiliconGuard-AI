@@ -1,3 +1,18 @@
-# Status — partial foundation
+# Implementation status — 0.1.0 candidate foundation
 
-M00 open: prior-art and feasibility review completed initially; pinned toolchain, comprehensive novelty and frozen protocol pending. M01 partial: upstream EDA smoke queued and CI defined. M02 partial: two original RTL modules and directed benches committed; GitHub simulation results pending. M07/M08 partial: deterministic policy and fixture ranking; no authenticated EDA metrics or real ECO execution. M03–M06 and M09–M14 are not closed. No verified GDS, timing closure, power-integrity improvement, or dashboard deployment is claimed. All experimental budgets are provisional. Retain MIT license as in initial repository.
+This is not a verified ASIC or completed master specification.
+
+| Milestone | State | Evidence / remaining gate |
+|---|---|---|
+| M00 | Open | Initial prior-art review; comprehensive novelty and toolchain pilot pending |
+| M01 | Partial | Cloud workflow queued; CI defined; exact toolchain not locked |
+| M02 | Partial | ALU/MAC and directed benches published; CI results pending |
+| M03 | Partial | OpenLane invocation/config; baseline scheduled after successful smoke or manual dispatch |
+| M04 | Partial | Tcl normalized TSV parser and raw report probe; actual EDA integration pending |
+| M05 | Partial | PDNSim probe only; scenario validation pending |
+| M06 | Partial | Generic hash-addressed snapshots; complete EDA checkpoint semantics pending |
+| M07 | Partial | Pure policy evaluator; authenticated independent checks pending |
+| M08 | Partial | Deterministic fixture ranking; actual ECO engine pending |
+| M09–M14 | Open | RISC-V, comparative experiments, ML, agents, UI, independent release |
+
+The policy is not an authentication service. POLICY_ELIGIBLE is not VERIFIED. Synthetic demo is not physical evidence. Checkpoints assume a trusted single writer; no adversarial concurrency guarantee. No verified GDS, timing closure, IR-drop improvement or foundry signoff is claimed. MIT license retained. All cloud computation is GitHub-hosted and free standard public-runner only.

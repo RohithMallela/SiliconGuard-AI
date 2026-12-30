@@ -1,0 +1,15 @@
+{
+  "status": "illustrative_not_release_policy",
+  "corners": [
+    "tt"
+  ],
+  "scenarios": [
+    "S00",
+    "S01",
+    "S02"
+  ],
+  "max_drop_mv": 80,
+  "max_area_overhead": 0.05,
+  "max_power_overhead": 0.05,
+  "note": "Experimental placeholders, not foundry limits. Validate and freeze before measured comparison."
+}

@@ -1,0 +1,24 @@
+{
+  "status": "proposed_not_calibrated",
+  "optimization": [
+    {
+      "id": "S00",
+      "external_resistance_ohm": 0
+    },
+    {
+      "id": "S01",
+      "external_resistance_ohm": 0.01
+    },
+    {
+      "id": "S02",
+      "external_resistance_ohm": 0.05
+    }
+  ],
+  "held_out": [
+    {
+      "id": "S07",
+      "external_resistance_ohm": 0.025
+    }
+  ],
+  "note": "Synthetic source-resistance pilot only. Not a workload or signoff."
+}
