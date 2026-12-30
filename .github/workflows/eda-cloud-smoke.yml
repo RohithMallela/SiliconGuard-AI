@@ -1,0 +1,40 @@
+name: EDA cloud feasibility
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/eda-cloud-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eda-cloud-feasibility
+  cancel-in-progress: false
+jobs:
+  openlane-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Inspect runner and Docker
+        run: |
+          set -euo pipefail
+          nproc
+          free -h
+          df -h
+          docker version
+      - name: Install pinned OpenLane pilot version
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y python3-venv python3-tk
+          python3 -m venv "$RUNNER_TEMP/openlane-env"
+          "$RUNNER_TEMP/openlane-env/bin/python" -m pip install openlane==2.3.10
+          "$RUNNER_TEMP/openlane-env/bin/python" -m pip show openlane
+      - name: Run official OpenLane smoke test
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/openlane-env/bin/python" -m openlane --dockerized --smoke-test
+      - name: Record scope
+        if: always()
+        run: |
+          echo 'This is an upstream toolchain smoke test, not SiliconGuard design verification.' >> "$GITHUB_STEP_SUMMARY"
+          df -h
