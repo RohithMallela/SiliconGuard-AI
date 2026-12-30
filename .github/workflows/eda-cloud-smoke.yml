@@ -32,7 +32,7 @@ jobs:
       - name: Run official OpenLane smoke test
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/openlane-env/bin/python" -m openlane --dockerized --smoke-test
+          script -q -e -c '"$RUNNER_TEMP/openlane-env/bin/python" -m openlane --dockerized --smoke-test' /dev/null
       - name: Record scope
         if: always()
         run: |

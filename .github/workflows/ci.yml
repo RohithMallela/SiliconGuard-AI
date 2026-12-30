@@ -8,6 +8,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - name: Record actual checkout
+        run: git rev-parse HEAD | tee source-revision.txt
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -20,6 +25,7 @@ jobs:
         with:
           name: test-evidence
           path: |
+            source-revision.txt
             software-tests.xml
             evidence/**/*.log
           retention-days: 7

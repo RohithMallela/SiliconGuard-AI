@@ -1,5 +1,5 @@
 """Explicit commands, bounded execution, no shell interpolation."""
-import json,os,shutil,signal,subprocess,sys,time
+import json,os,shutil,signal,subprocess,sys,time,shlex
 from pathlib import Path
 from .artifacts import inventory,sha
 
@@ -35,6 +35,8 @@ def baseline(root,design,output,dockerized=False,timeout=7200):
     shutil.copy(root/'configs/designs'/f'{design}.json',output/'config.json')
     initial=inventory(output)
     command=[sys.executable,'-m','openlane']+(['--dockerized'] if dockerized else [])+['--run-tag','baseline',str(output/'config.json')]
+    if dockerized and not sys.stdin.isatty():
+        command=['script','-q','-e','-c',shlex.join(command),'/dev/null']
     execution=run(command,output/'flow.log',timeout,cwd=output)
     final=output/'runs'/'baseline'/'final'
     if not final.is_dir(): raise RuntimeError('flow did not produce final directory')
