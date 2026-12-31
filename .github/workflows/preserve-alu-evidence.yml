@@ -1,0 +1,41 @@
+name: Preserve ALU evidence
+on:
+  push:
+    paths:
+      - '.github/workflows/preserve-alu-evidence.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_SHA: ecba48c41ac056b47aee31cf9452d5b3fa51045061660bba2105982927a8cf98
+      EXPECTED_DIGEST: c73460f165e1a54b04a464c6559240f3a0a79440812b454d2f9cb347b3f19512
+      TAG: evidence-alu-52853860316
+    steps:
+      - name: Retrieve and verify original archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18282777769" > provenance.json
+          jq -e --arg sha "$SOURCE_SHA" --arg digest "sha256:$EXPECTED_DIGEST" '.expired == false and .workflow_run.id == 52853860316 and .workflow_run.head_sha == $sha and .digest == $digest' provenance.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18282777769/zip" > alu-baseline-evidence.zip
+          echo "$EXPECTED_DIGEST  alu-baseline-evidence.zip" | sha256sum -c -
+          unzip -t alu-baseline-evidence.zip
+          sha256sum alu-baseline-evidence.zip > SHA256SUMS
+      - name: Publish immutable-source evidence release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Existing release: refusing to overwrite evidence" >&2
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --title "ALU baseline evidence (not signoff)" --notes "Original run 52853860316, artifact 18282777769. Archive digest and ZIP integrity checked; physical verification remains pending." alu-baseline-evidence.zip provenance.json SHA256SUMS
+          mkdir verified-download
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern alu-baseline-evidence.zip --dir verified-download
+          echo "$EXPECTED_DIGEST  verified-download/alu-baseline-evidence.zip" | sha256sum -c -
