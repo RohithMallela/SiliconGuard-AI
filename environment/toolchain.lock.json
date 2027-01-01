@@ -1,10 +1,11 @@
 {
-  "status": "UNVERIFIED_DO_NOT_TREAT_AS_LOCK",
+  "status": "PILOT_PINNED_PENDING_INDEPENDENT_CHECKS",
   "python_target": "3.12",
   "openlane_pilot": "2.3.10",
+  "volare": "0.20.6",
   "openroad": null,
   "pdk": "sky130A",
-  "pdk_revision": null,
-  "container_digest": null,
-  "note": "Verify exact compatible revisions after actual smoke test."
+  "pdk_revision": "0fe599b2afb6708d281543108caf8310912f54af",
+  "container_digest": "ghcr.io/efabless/openlane2@sha256:37c3bd4ea0534a276cb2deb88d601044857bad2807b9bc5b36efe9d02c62624e",
+  "source_run": 52853355030
 }
