@@ -20,11 +20,13 @@ report_parasitic_annotation
 puts "SG_MAX"
 report_checks -path_delay max -digits 6
 report_worst_slack -max -digits 6
-report_tns -max -digits 6
+report_tns -digits 6
 puts "SG_MIN"
 report_checks -path_delay min -digits 6
 report_worst_slack -min -digits 6
-report_tns -min -digits 6
+# This OpenSTA revision only reports total setup slack via report_tns.
+# A nonnegative worst hold slack implies zero hold TNS. Otherwise fail.
+report_checks -path_delay min -slack_max 0 -digits 6 -group_path_count 20
 puts "SG_R2R"
 foreach mode {max min} {
     report_checks -from [all_registers -clock_pins] -to [all_registers -data_pins] -path_delay $mode -digits 6
@@ -33,6 +35,7 @@ puts "SG_POWER"
 report_power -digits 8
 report_design_area
 if {$rc eq "nom" && $pvt eq "tt_025C_1v80"} {
+    help report_tns
     check_placement -verbose
     check_power_grid -net VPWR
     check_power_grid -net VGND

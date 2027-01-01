@@ -6,6 +6,7 @@ on:
     paths:
       - 'eda/tcl/replay.tcl'
       - 'eda/equivalence.ys'
+      - 'eda/physical_only.v'
       - 'src/siliconguard/replay.py'
       - '.github/workflows/replay.yml'
 permissions:

@@ -59,9 +59,10 @@ def measure(final, design, out):
                 raise RuntimeError("missing completion marker")
         except RuntimeError:
             failed.append(name)
-        print(name, log.read_text(errors="replace")[-(4200 if name.startswith("nom_tt") else 420):])
+        print(name, log.read_text(errors="replace")[-(11000 if name.startswith("nom_tt") else 520):])
     if design == "sg_alu32":
         shutil.copyfile(ROOT / "rtl/sg_alu32/sg_alu32.v", work / "golden.v")
+        shutil.copyfile(ROOT / "eda/physical_only.v", work / "physical_only.v")
         shutil.copyfile(ROOT / "eda/equivalence.ys", work / "equivalence.ys")
         shutil.copyfile(PDK / "sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
                         work / "cells.lib")

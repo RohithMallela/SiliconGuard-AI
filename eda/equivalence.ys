@@ -7,6 +7,8 @@ opt
 rename sg_alu32 gold
 design -stash reference
 read_liberty -ignore_miss_func -ignore_miss_dir cells.lib
+# Non-signal physical-only cells. Any attempted connection is a hierarchy error.
+read_verilog physical_only.v
 read_verilog final/nl/sg_alu32.nl.v
 hierarchy -check -top sg_alu32
 proc
