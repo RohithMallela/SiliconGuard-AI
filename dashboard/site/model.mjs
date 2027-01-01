@@ -1,7 +1,7 @@
 import {locales} from './locales.mjs';
 export const milestones = Array.from({length:15},(_,i)=>({
  id:'M'+String(i).padStart(2,'0'),
- status:i<=8||i===13?'partial':'planned'
+ status:(i>=1&&i<=8)||i===13?'partial':'planned'
 }));
 export const workflows=[
  ['EDA cloud feasibility','eda-cloud-smoke.yml'],
