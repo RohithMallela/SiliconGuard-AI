@@ -3,9 +3,11 @@
   "python_target": "3.12",
   "openlane_pilot": "2.3.10",
   "volare": "0.20.6",
-  "openroad": null,
+  "openroad": "edf00dff99f6c40d67a30c0e22a8191c5d2ed9d6",
   "pdk": "sky130A",
   "pdk_revision": "0fe599b2afb6708d281543108caf8310912f54af",
   "container_digest": "ghcr.io/efabless/openlane2@sha256:37c3bd4ea0534a276cb2deb88d601044857bad2807b9bc5b36efe9d02c62624e",
-  "source_run": 52853355030
+  "source_run": 52853355030,
+  "yosys": "Yosys 0.46 (git sha1 e97731b9dda91fa5fa53ed87df7c34163ba59a41, clang++ 17.0.6 -fPIC -O3)",
+  "verified_tools_run": 53148869869
 }
