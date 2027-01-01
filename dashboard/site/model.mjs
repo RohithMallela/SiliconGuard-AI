@@ -1,7 +1,7 @@
 import {locales} from './locales.mjs';
 export const milestones = Array.from({length:15},(_,i)=>({
  id:'M'+String(i).padStart(2,'0'),
- status:i>=1&&i<=13?'partial':'planned'
+ status:i>=1&&i<=14?'partial':'planned'
 }));
 export const workflows=[
  ['EDA cloud feasibility','eda-cloud-smoke.yml'],
@@ -12,6 +12,7 @@ export const workflows=[
  ['Preserved ALU integrity','archive-audit.yml'],
  ['Screen original pinned physical runs','baseline-screen.yml'],
  ['Bounded ALU repair pilot','repair-pilot.yml'],
+ ['Verify cross-run ALU reproduction','reproduction.yml'],
  ['Dashboard deployment','pages.yml']
 ];
 export function language(code){
