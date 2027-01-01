@@ -1,0 +1,9 @@
+{
+  "DESIGN_NAME": "sg_rv32",
+  "VERILOG_FILES": [
+    "dir::sg_rv32.v"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 40,
+  "FP_CORE_UTIL": 30
+}
