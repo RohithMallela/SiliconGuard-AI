@@ -24,3 +24,15 @@ def test_root_symlink(tmp_path):
     src=tmp_path/'src';src.mkdir();(src/'a').write_text('x')
     link=tmp_path/'link';link.symlink_to(src,target_is_directory=True)
     with pytest.raises(ValueError):Store(tmp_path/'store').capture(link)
+
+def test_restore_cannot_write_inside_verified_tree(tmp_path):
+    src = tmp_path / "baseline"
+    src.mkdir()
+    (src / "db").write_text("synthetic")
+    store = Store(tmp_path / "store")
+    key = store.capture(src)
+    alias = tmp_path / "alias"
+    alias.symlink_to(store.root, target_is_directory=True)
+    with pytest.raises(ValueError, match="outside"):
+        store.restore(key, alias / key / "files" / "unexpected")
+    assert list(store.verify(key)) == ["db"]

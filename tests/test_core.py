@@ -34,3 +34,37 @@ def test_fixture_label():
 @pytest.mark.parametrize('args',[((),('a',),2),(('a','a'),('b',),2),(('a',),('b',),float('nan'))])
 def test_limits(args):
     with pytest.raises(ValueError):Limits(*args)
+
+@pytest.mark.parametrize("bad", [
+    {"setup_ns": {}}, {"hold_ns": None}, {"ir_mv": {"nominal": -1, "stress": 2}},
+    {"checks": {}}, {"candidate_id": " "}, {"area_um2": 10**400},
+    {"power_mw": False}, {"ir_mv": {"nominal": float("nan"), "stress": 1}},
+])
+def test_reference_is_checked(data, bad):
+    baseline, candidate, limits = data
+    assert evaluate(replace(baseline, **bad), candidate, limits).status == "REJECTED"
+
+
+@pytest.mark.parametrize("name", sorted(REQUIRED_CHECKS))
+def test_failed_reference_check(data, name):
+    b, c, limits = data
+    invalid = replace(b, checks={**b.checks, name: "FAIL"})
+    assert "BASELINE_CHECK_FAILED" in evaluate(invalid, c, limits).reasons
+
+
+def test_small_values_do_not_get_absolute_overhead_waiver(data):
+    b, c, limits = data
+    b = replace(b, power_mw=1e-16)
+    assert "POWER_LIMIT" in evaluate(b, replace(c, power_mw=2e-16), limits).reasons
+    assert evaluate(b, replace(c, power_mw=1.05e-16), limits).status == "POLICY_ELIGIBLE"
+
+
+def test_ambiguous_identities(data):
+    b, c, limits = data
+    with pytest.raises(ValueError, match="duplicate"):
+        rank_feasible(b, [c, c], limits)
+    assert evaluate(b, b, limits).status == "REJECTED"
+    assert evaluate(b, replace(c, checks=None), limits).status == "REJECTED"
+    assert evaluate(b, replace(c, setup_ns=None), limits).status == "REJECTED"
+    with pytest.raises(ValueError):
+        Limits((" ",), ("a",), 2)
