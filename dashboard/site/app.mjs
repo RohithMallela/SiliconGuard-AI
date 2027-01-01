@@ -1,3 +1,5 @@
+import {reports,physicalLabels,checkedReport} from './evidence.mjs';
+const evidence = new Map();
 import {locales} from './locales.mjs';
 import {language,milestones,workflows,selectMilestones,runState} from './model.mjs';
 const $=id=>document.getElementById(id);
@@ -17,7 +19,7 @@ function render(){
  $('milestones').replaceChildren();
  for(const m of result){const el=node('article','','milestone');el.append(node('small',m.id),node('strong',m.label),node('span',l.ui[m.status==='partial'?6:7],'status '+m.status));$('milestones').append(el)}
  if(!result.length)$('milestones').append(node('p',l.ui[16],'muted'));
- renderRuns();
+ renderRuns();renderEvidence();
 }
 function renderRuns(){
  const l=locales[lang];$('runs').replaceChildren();
@@ -45,3 +47,46 @@ $('refresh').addEventListener('click',refresh);
 document.documentElement.dataset.theme=read('sg-theme')==='light'?'light':'dark';
 $('theme').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;save('sg-theme',t)});
 render();refresh();
+
+function renderEvidence(){
+ const [reject,corner,setup,hold,unknown,log]=physicalLabels[lang];
+ const list=$('observations');
+ list.replaceChildren();
+ const fmt=new Intl.NumberFormat(lang,{maximumFractionDigits:6});
+ const value=x=>Number.isFinite(x)?fmt.format(x):unknown;
+ for(const [design,id] of reports){
+  const section=node('article','','observation');
+  const row=node('div','','panelhead');
+  const a=node('a',log);
+  a.href='https://github.com/RohithMallela/SiliconGuard-AI/actions/runs/53149545942/job/'+id;
+  row.append(node('strong',design),a);
+  section.append(row);
+  list.append(section);
+  const report=evidence.get(design);
+  if(!report){section.append(node('p',evidence.has(design)?unknown:locales[lang].ui[15]));continue}
+  const status=node('p',reject,'status');
+  const table=document.createElement('table');
+  const head=table.createTHead().insertRow();
+  for(const label of [corner,setup+' (ns)',hold+' (ns)']){
+   const th=node('th',label);th.scope='col';head.append(th);
+  }
+  const body=table.createTBody();
+  for(const [name,metrics] of Object.entries(report.timing_ns_and_counts)){
+   const tr=body.insertRow(),th=node('th',name);
+   th.scope='row';th.dir='ltr';
+   tr.append(th,node('td',value(metrics.setup__ws)),node('td',value(metrics.hold__ws)));
+  }
+  const failures=document.createElement('details');
+  failures.append(node('summary',reject+' ('+fmt.format(report.errors.length)+')'));
+  for(const error of report.errors){const e=node('code',error);e.dir='ltr';failures.append(e)}
+  const scroll=node('div','','table-scroll');scroll.tabIndex=0;scroll.append(table);
+  section.append(status,scroll,failures);
+ }
+}
+for(const item of reports){
+ const [design]=item;
+ fetch('./evidence/'+design+'.json')
+  .then(r=>{if(!r.ok)throw Error('Missing report');return r.json()})
+  .then(data=>evidence.set(design,checkedReport(item,data)))
+  .catch(()=>evidence.set(design,null)).finally(renderEvidence);
+}

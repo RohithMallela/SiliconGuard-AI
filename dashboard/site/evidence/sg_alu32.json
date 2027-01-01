@@ -1,0 +1,128 @@
+{
+  "status": "REJECTED",
+  "errors": [
+    "invalid JSON metrics: non-finite value Infinity",
+    "invalid number timing__setup_r2r__ws__corner:nom_ff_n40C_1v95",
+    "invalid number timing__setup_r2r__ws__corner:min_ff_n40C_1v95",
+    "invalid number timing__setup_r2r__ws__corner:max_ff_n40C_1v95",
+    "design__max_slew_violation__count=21",
+    "design__max_fanout_violation__count=8",
+    "route__antenna_violation__count=1",
+    "missing or invalid timing__setup_r2r__ws__corner:min_ff_n40C_1v95",
+    "design__max_fanout_violation__count__corner:min_ff_n40C_1v95=8",
+    "design__max_fanout_violation__count__corner:min_tt_025C_1v80=8",
+    "design__max_slew_violation__count__corner:min_ss_100C_1v60=5",
+    "design__max_fanout_violation__count__corner:min_ss_100C_1v60=8",
+    "missing or invalid timing__setup_r2r__ws__corner:nom_ff_n40C_1v95",
+    "design__max_fanout_violation__count__corner:nom_ff_n40C_1v95=8",
+    "design__max_fanout_violation__count__corner:nom_tt_025C_1v80=8",
+    "design__max_slew_violation__count__corner:nom_ss_100C_1v60=18",
+    "design__max_fanout_violation__count__corner:nom_ss_100C_1v60=8",
+    "missing or invalid timing__setup_r2r__ws__corner:max_ff_n40C_1v95",
+    "design__max_fanout_violation__count__corner:max_ff_n40C_1v95=8",
+    "design__max_fanout_violation__count__corner:max_tt_025C_1v80=8",
+    "design__max_slew_violation__count__corner:max_ss_100C_1v60=21",
+    "design__max_fanout_violation__count__corner:max_ss_100C_1v60=8"
+  ],
+  "timing_ns_and_counts": {
+    "min_ff_n40C_1v95": {
+      "setup__ws": 19.03290023901992,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.10743450877459242,
+      "hold_r2r__ws": 0.107435,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "min_tt_025C_1v80": {
+      "setup__ws": 18.689356369277508,
+      "setup_r2r__ws": 19.183336,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.3197231458969653,
+      "hold_r2r__ws": 0.319723,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "min_ss_100C_1v60": {
+      "setup__ws": 12.952168593144217,
+      "setup_r2r__ws": 12.952168,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.915216150992112,
+      "hold_r2r__ws": 0.915216,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "nom_ff_n40C_1v95": {
+      "setup__ws": 19.014861334805637,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.10927092873156238,
+      "hold_r2r__ws": 0.109271,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "nom_tt_025C_1v80": {
+      "setup__ws": 18.664768037211125,
+      "setup_r2r__ws": 19.062708,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.32237236015325077,
+      "hold_r2r__ws": 0.322372,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "nom_ss_100C_1v60": {
+      "setup__ws": 12.766756013717472,
+      "setup_r2r__ws": 12.766756,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.9194222310398604,
+      "hold_r2r__ws": 0.919422,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "max_ff_n40C_1v95": {
+      "setup__ws": 19.000108690837184,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.11175655162054264,
+      "hold_r2r__ws": 0.111757,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "max_tt_025C_1v80": {
+      "setup__ws": 18.64593332511028,
+      "setup_r2r__ws": 18.960533,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.3259494433286086,
+      "hold_r2r__ws": 0.325949,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "max_ss_100C_1v60": {
+      "setup__ws": 12.620758129136483,
+      "setup_r2r__ws": 12.620758,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.9253156280881548,
+      "hold_r2r__ws": 0.925316,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    }
+  },
+  "area_um2": 13340.3,
+  "power_w": 0.0006406824686564505,
+  "nominal_drop_v": {
+    "VPWR": 0.000175459,
+    "VGND": 0.000173613
+  },
+  "design": "sg_alu32",
+  "source": "169a478a5bc63c0a92a14bb1faaaf0b145fe3a7b2e946218d614827b46fa9bfc",
+  "archive": "74ba1be16b1f7fdd574385045bc83566262b04d33fd3a8e4ab567e57167f6c11"
+}

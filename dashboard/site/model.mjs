@@ -1,12 +1,17 @@
 import {locales} from './locales.mjs';
 export const milestones = Array.from({length:15},(_,i)=>({
  id:'M'+String(i).padStart(2,'0'),
- status:(i>=1&&i<=8)||i===13?'partial':'planned'
+ status:i>=1&&i<=13?'partial':'planned'
 }));
 export const workflows=[
  ['EDA cloud feasibility','eda-cloud-smoke.yml'],
  ['Software and RTL tests','ci.yml'],
  ['SiliconGuard ALU physical baseline','eda-baseline.yml'],
+ ['Pinned physical baselines','physical.yml'],
+ ['Independent routed ALU replay','replay.yml'],
+ ['Preserved ALU integrity','archive-audit.yml'],
+ ['Screen original pinned physical runs','baseline-screen.yml'],
+ ['Bounded ALU repair pilot','repair-pilot.yml'],
  ['Dashboard deployment','pages.yml']
 ];
 export function language(code){
