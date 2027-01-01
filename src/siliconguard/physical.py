@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from .artifacts import inventory, sha
+from .recipes import check_resolved, configure, recipe
 from .runner import DESIGNS, run
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,24 +37,29 @@ def container(work, lock):
 def freeze(design):
     if design not in DESIGNS:
         raise ValueError("unsupported design")
-    paths = [LOCK, ROOT / "rtl" / design / f"{design}.v",
+    paths = [LOCK, Path(__file__), Path(__file__).with_name("recipes.py"), ROOT / "rtl" / design / f"{design}.v",
              ROOT / "configs/designs" / f"{design}.json",
              ROOT / "configs/policies/pilot.json", ROOT / "configs/scenarios/pilot.json"]
     return {str(p.relative_to(ROOT)): sha(p) for p in paths}
 
 
-def execute(design, output, tag="baseline"):
+def execute(design, output, action="control"):
+    tag = "baseline"
+    selected = recipe(action)
     frozen = freeze(design)
     lock = checked_lock()
     work = output.resolve()
     work.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(ROOT / "rtl" / design / f"{design}.v", work / f"{design}.v")
     shutil.copyfile(ROOT / "configs/designs" / f"{design}.json", work / "config.json")
+    if action != "control":
+        config = json.loads((work / "config.json").read_bytes())
+        (work / "config.json").write_text(json.dumps(configure(config, action), indent=2) + "\n")
     initial = inventory(work)
     prefix = container(work, lock)
     record = dict(status="INCOMPLETE", revision=os.environ["GITHUB_SHA"],
                   run=os.environ["GITHUB_RUN_ID"], design=design, frozen=frozen,
-                  input_hashes=initial, lock=lock)
+                  input_hashes=initial, lock=lock, action=action, settings=selected.settings())
     try:
         versions = {}
         for tool, arg in [("openroad", "-version"), ("yosys", "-V"), ("openlane", "--version")]:
@@ -74,10 +80,12 @@ def execute(design, output, tag="baseline"):
         resolved = work / "runs" / tag / "resolved.json"
         if resolved.is_file():
             config = json.loads(resolved.read_bytes())
+            check_resolved(config, action)
+            record["resolved_hash"] = sha(resolved)
             print("Resolved resizer settings", {k: val for k, val in config.items()
                                                 if "RESIZER" in k or "REPAIR" in k})
         else:
-            print("Run files", [p.name for p in final.parent.iterdir() if p.is_file()])
+            raise ValueError("resolved configuration missing")
         required = [f"gds/{design}.gds", f"odb/{design}.odb", f"nl/{design}.nl.v",
                     f"sdc/{design}.sdc", f"def/{design}.def", f"spice/{design}.spice",
                     "metrics.json", "metrics.csv"]
