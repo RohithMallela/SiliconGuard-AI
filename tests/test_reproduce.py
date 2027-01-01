@@ -23,3 +23,16 @@ def test_gds_date_and_geometry_diagnostics_do_not_change_hash_gate():
     for broken in (a[:-1], a[:-4], a + b"x", b"\x00\x00"):
         with pytest.raises(ValueError):
             list(gds_records(broken))
+
+def test_date_filter_only_matches_complete_lines(tmp_path):
+    from zipfile import ZipFile
+    from siliconguard.reproduce import differences
+    files = ["a.spef", "b.sdf"]
+    (tmp_path / files[0]).write_text('*DATE "old"\n*D_NET abc\n')
+    (tmp_path / files[1]).write_text('  (DATE "old")\n(CELL foo)\n')
+    with ZipFile(tmp_path / "test.zip", "w") as z:
+        z.writestr("sg_alu32/runs/baseline/final/a.spef", '*DATE "new"\n*D_NET abc\n')
+        z.writestr("sg_alu32/runs/baseline/final/b.sdf", '(DATE "new") (CELL changed)\n')
+        result = differences(tmp_path, files, z)
+        assert result["a.spef"] == "same lines excluding dates"
+        assert result["b.sdf"] == "line content differs"
