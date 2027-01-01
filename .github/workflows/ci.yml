@@ -31,6 +31,12 @@ jobs:
       - run: python -m pip install pytest==9.0.2
       - run: python -m pytest -q --junitxml=software-tests.xml
       - run: make sim-alu sim-mac
+      - name: Check retirement and accumulator wrap regressions
+        run: |
+          grep -F '4096 generated cycles' evidence/sim-alu/simulation.log
+          grep -F '262145 wrap cycles' evidence/sim-mac/simulation.log
+      - name: Check dashboard model on branches too
+        run: node --test dashboard/tests/*.test.mjs && node --check dashboard/site/app.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
