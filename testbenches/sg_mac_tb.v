@@ -35,8 +35,12 @@ module tb;
      32'h807f01ff ^ (32'h0103070b*k),
      32'hff01807f ^ (32'h0d050311*k));
   step_and_check(1,1,4'hf,32'h7f7f7f7f,32'h80808080);
-  $display("MAC reference-model regression: 261 checked cycles plus directed checks");
+  // 2^17 * (-128 * -128) reaches 0x80000000. Keep going through wrap.
+  for(k=0;k<262145;k=k+1)
+   step_and_check(0,0,4'hf,32'h80808080,32'h80808080);
+  if(accum!=={4{32'h00004000}})$fatal(1,"modular wrap");
+  $display("MAC reference-model regression: 261 checked cycles, directed checks and 262145 wrap cycles");
   $display("PASS");$finish;
  end
- initial begin #10000;$fatal(1,"timeout");end
+ initial begin #3000000;$fatal(1,"timeout");end
 endmodule

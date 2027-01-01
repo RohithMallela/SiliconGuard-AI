@@ -1,4 +1,4 @@
-.PHONY: test demo doctor sim-alu sim-mac baseline-alu
+.PHONY: test demo doctor sim-alu sim-mac sim-rv32 baseline-alu
 export PYTHONPATH := $(CURDIR)/src
 PYTHON ?= python3
 test:
@@ -13,3 +13,5 @@ sim-mac:
 	$(PYTHON) -m siliconguard.cli simulate --design sg_mac --output evidence/sim-mac
 baseline-alu:
 	$(PYTHON) -m siliconguard.cli baseline --design sg_alu32 --dockerized --output evidence/baseline-alu
+sim-rv32:
+	$(PYTHON) -m siliconguard.cli simulate --design sg_rv32 --output evidence/sim-rv32
