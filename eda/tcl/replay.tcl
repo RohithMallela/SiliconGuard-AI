@@ -49,4 +49,22 @@ if {$rc eq "nom" && $pvt eq "tt_025C_1v80"} {
     help analyze_power_grid
     help set_pdnsim_net_voltage
 }
+if {[info exists ::env(SG_SOURCE)]} {
+    set source_type $::env(SG_SOURCE)
+    if {$source_type ni {FULL BUMPS STRAPS}} {error "unknown source model"}
+    set supply [dict get {tt_025C_1v80 1.8 ss_100C_1v60 1.6 ff_n40C_1v95 1.95} $pvt]
+    puts "SG_GRID $rc $pvt $source_type $supply"
+    foreach net {VPWR VGND} {
+        set voltage [expr {$net eq "VPWR" ? $supply : 0.0}]
+        check_power_grid -net $net
+        set_pdnsim_net_voltage -net $net -voltage $voltage -corner $pvt
+        set path $net.csv
+        analyze_power_grid -net $net -corner $pvt -source_type $source_type -voltage_file $path
+        if {![file exists $path] || [file size $path] == 0} {error "missing voltage file"}
+        set stream [open $path r]
+        puts "SG_HEADER [gets $stream]"
+        puts "SG_SAMPLE [gets $stream]"
+        close $stream
+    }
+}
 puts "SG_END"

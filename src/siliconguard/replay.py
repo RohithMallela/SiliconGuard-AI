@@ -2,6 +2,7 @@
 import itertools
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 from zipfile import ZipFile
@@ -37,6 +38,25 @@ def original(archive, final):
         raise ValueError("archived output mismatch")
 
 
+def grids(config):
+    seen = set()
+    conditions = set()
+    for split in ("optimization", "held_out"):
+        if not config[split]:
+            raise ValueError("empty grid split")
+        for row in config[split]:
+            name = row["id"]
+            condition = (row["rc"], row["pvt"], row["source"])
+            if (not re.fullmatch(r"G[0-9]{2}", name) or name in seen or condition in conditions
+                    or row["rc"] not in RC or row["pvt"] not in PVT
+                    or row["source"] not in ("FULL", "BUMPS", "STRAPS")
+                    or set(row) != {"id", "rc", "pvt", "source"}):
+                raise ValueError("invalid or overlapping source geometry")
+            seen.add(name)
+            conditions.add(condition)
+            yield split, name, condition
+
+
 def measure(final, design, out):
     lock = checked_lock()
     out.mkdir(parents=True, exist_ok=False)
@@ -60,7 +80,33 @@ def measure(final, design, out):
         except RuntimeError:
             failed.append(name)
         print(name, log.read_text(errors="replace")[-(11000 if name.startswith("nom_tt") else 520):])
+    scenario_file = ROOT / "configs/scenarios/source-models.json"
+    scenarios = read_json(scenario_file.read_bytes())
+    for split, name, (rc, pvt, source) in grids(scenarios):
+        # Each condition reopens the verified checkpoint, never a previous voltage solution.
+        stage = out.parent / name
+        store.restore(key, stage / "final")
+        shutil.copyfile(work / "replay.tcl", stage / "replay.tcl")
+        base = container(stage, lock)
+        cmd = base[:-1] + ["-e", f"SG_RC={rc}", "-e", f"SG_PVT={pvt}",
+                           "-e", f"SG_DESIGN={design}", "-e", f"SG_SOURCE={source}",
+                           base[-1], "openroad", "-no_init", "-exit", "replay.tcl"]
+        path = out / split / name
+        log = path / "grid.log"
+        try:
+            run(cmd, log, timeout=180)
+            if "SG_END" not in log.read_text().splitlines():
+                raise RuntimeError("missing grid completion marker")
+            for net in ("VPWR", "VGND"):
+                shutil.copyfile(stage / f"{net}.csv", path / f"{net}.csv")
+            if inventory(stage / "final") != store.verify(key):
+                raise ValueError("grid input drift")
+        except (RuntimeError, OSError):
+            failed.append(name)
+        print(name, log.read_text(errors="replace")[-1750:])
     if design == "sg_alu32":
+        netlist = (work / "final/nl/sg_alu32.nl.v").read_text()
+        print("Mapped cell types", sorted(set(re.findall(r"sky130_\w+__\w+", netlist))))
         shutil.copyfile(ROOT / "rtl/sg_alu32/sg_alu32.v", work / "golden.v")
         shutil.copyfile(ROOT / "eda/physical_only.v", work / "physical_only.v")
         shutil.copyfile(ROOT / "eda/equivalence.ys", work / "equivalence.ys")
@@ -77,7 +123,7 @@ def measure(final, design, out):
     if inventory(work / "final") != store.verify(key) or inventory(final) != store.verify(key):
         raise ValueError("snapshot drift")
     manifest = dict(design=design, revision=os.environ["GITHUB_SHA"], checkpoint=key,
-                    inputs=store.verify(key), reports=inventory(out), failures=failed,
+                    inputs=store.verify(key), scenarios=sha(scenario_file), reports=inventory(out), failures=failed,
                     status="FAILED" if failed else "REPLAY_EXECUTED_NOT_VERIFIED")
     (out / "replay.json").write_text(json.dumps(manifest, indent=2) + "\n")
     if failed:

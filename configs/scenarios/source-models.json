@@ -1,0 +1,31 @@
+{
+  "scope": "diagnostic source geometry only; not the resistance pilot",
+  "optimization": [
+    {
+      "id": "G00",
+      "rc": "nom",
+      "pvt": "tt_025C_1v80",
+      "source": "FULL"
+    },
+    {
+      "id": "G01",
+      "rc": "nom",
+      "pvt": "tt_025C_1v80",
+      "source": "BUMPS"
+    },
+    {
+      "id": "G02",
+      "rc": "nom",
+      "pvt": "tt_025C_1v80",
+      "source": "STRAPS"
+    }
+  ],
+  "held_out": [
+    {
+      "id": "G07",
+      "rc": "max",
+      "pvt": "ss_100C_1v60",
+      "source": "BUMPS"
+    }
+  ]
+}
