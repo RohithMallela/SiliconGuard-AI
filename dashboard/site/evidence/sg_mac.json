@@ -1,0 +1,140 @@
+{
+  "status": "REJECTED",
+  "errors": [
+    "invalid JSON metrics: non-finite value Infinity",
+    "invalid number timing__setup_r2r__ws__corner:nom_tt_025C_1v80",
+    "invalid number timing__setup_r2r__ws__corner:nom_ss_100C_1v60",
+    "invalid number timing__setup_r2r__ws__corner:nom_ff_n40C_1v95",
+    "invalid number timing__setup_r2r__ws",
+    "invalid number timing__setup_r2r__ws__corner:min_tt_025C_1v80",
+    "invalid number timing__setup_r2r__ws__corner:min_ss_100C_1v60",
+    "invalid number timing__setup_r2r__ws__corner:min_ff_n40C_1v95",
+    "invalid number timing__setup_r2r__ws__corner:max_tt_025C_1v80",
+    "invalid number timing__setup_r2r__ws__corner:max_ss_100C_1v60",
+    "invalid number timing__setup_r2r__ws__corner:max_ff_n40C_1v95",
+    "design__max_slew_violation__count=5",
+    "design__max_fanout_violation__count=5",
+    "route__antenna_violation__count=1",
+    "missing or invalid timing__setup_r2r__ws__corner:min_ff_n40C_1v95",
+    "design__max_fanout_violation__count__corner:min_ff_n40C_1v95=5",
+    "missing or invalid timing__setup_r2r__ws__corner:min_tt_025C_1v80",
+    "design__max_fanout_violation__count__corner:min_tt_025C_1v80=5",
+    "missing or invalid timing__setup_r2r__ws__corner:min_ss_100C_1v60",
+    "design__max_fanout_violation__count__corner:min_ss_100C_1v60=5",
+    "missing or invalid timing__setup_r2r__ws__corner:nom_ff_n40C_1v95",
+    "design__max_fanout_violation__count__corner:nom_ff_n40C_1v95=5",
+    "missing or invalid timing__setup_r2r__ws__corner:nom_tt_025C_1v80",
+    "design__max_fanout_violation__count__corner:nom_tt_025C_1v80=5",
+    "missing or invalid timing__setup_r2r__ws__corner:nom_ss_100C_1v60",
+    "design__max_slew_violation__count__corner:nom_ss_100C_1v60=5",
+    "design__max_fanout_violation__count__corner:nom_ss_100C_1v60=5",
+    "missing or invalid timing__setup_r2r__ws__corner:max_ff_n40C_1v95",
+    "design__max_fanout_violation__count__corner:max_ff_n40C_1v95=5",
+    "missing or invalid timing__setup_r2r__ws__corner:max_tt_025C_1v80",
+    "design__max_fanout_violation__count__corner:max_tt_025C_1v80=5",
+    "missing or invalid timing__setup_r2r__ws__corner:max_ss_100C_1v60",
+    "design__max_slew_violation__count__corner:max_ss_100C_1v60=5",
+    "design__max_fanout_violation__count__corner:max_ss_100C_1v60=5"
+  ],
+  "timing_ns_and_counts": {
+    "min_ff_n40C_1v95": {
+      "setup__ws": 15.575363661888673,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.10913342760607377,
+      "hold_r2r__ws": 0.109133,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "min_tt_025C_1v80": {
+      "setup__ws": 12.928666503315847,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.32238562731877024,
+      "hold_r2r__ws": 0.322386,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "min_ss_100C_1v60": {
+      "setup__ws": 5.628099035005222,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.8583671794083821,
+      "hold_r2r__ws": 0.858367,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "nom_ff_n40C_1v95": {
+      "setup__ws": 15.538941240223515,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.1116778368058705,
+      "hold_r2r__ws": 0.111678,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "nom_tt_025C_1v80": {
+      "setup__ws": 12.872466124041447,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.3258539086346377,
+      "hold_r2r__ws": 0.325854,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "nom_ss_100C_1v60": {
+      "setup__ws": 5.521945723637281,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.8706206002554179,
+      "hold_r2r__ws": 0.870621,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "max_ff_n40C_1v95": {
+      "setup__ws": 15.504272082808429,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.11455098305255607,
+      "hold_r2r__ws": 0.114551,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "max_tt_025C_1v80": {
+      "setup__ws": 12.817836044257488,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.3301888855791906,
+      "hold_r2r__ws": 0.330189,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    },
+    "max_ss_100C_1v60": {
+      "setup__ws": 5.409177259212326,
+      "setup_r2r__ws": null,
+      "setup__tns": 0,
+      "setup_vio__count": 0,
+      "hold__ws": 0.8848381167108665,
+      "hold_r2r__ws": 0.884838,
+      "hold__tns": 0,
+      "hold_vio__count": 0
+    }
+  },
+  "area_um2": 23411.2,
+  "power_w": 0.0023981353733688593,
+  "nominal_drop_v": {
+    "VPWR": 0.00030316,
+    "VGND": 0.000329979
+  },
+  "design": "sg_mac",
+  "source": "169a478a5bc63c0a92a14bb1faaaf0b145fe3a7b2e946218d614827b46fa9bfc",
+  "archive": "20d004caf04b5ad8e44e0ed585d0bdea21c637e55aea094c7d5defd798026d06"
+}
