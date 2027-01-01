@@ -10,3 +10,5 @@ test('filter and search',()=>{assert.equal(selectMilestones('en').length,15);ass
 test('workflow state cannot imply signoff',()=>{assert.equal(runState(null),'UNKNOWN');assert.equal(runState({status:'queued'}),'QUEUED');assert.equal(runState({status:'completed',conclusion:'failure'}),'FAILURE');assert.equal(runState({status:'completed'}),'UNKNOWN')});
 
 test('M00 remains planned and only implemented milestones are partial',()=>{assert.deepEqual(milestones.filter(m=>m.status==='partial').map(m=>m.id),['M01','M02','M03','M04','M05','M06','M07','M08','M13']);assert.equal(milestones[0].status,'planned')});
+
+test('all localized milestone filters partition the complete catalogue',()=>{for(const lang of Object.keys(locales)){const all=selectMilestones(lang);const partial=selectMilestones(lang,'partial');const planned=selectMilestones(lang,'planned');assert.equal(new Set(all.map(m=>m.id)).size,15);assert.deepEqual([...partial,...planned].map(m=>m.id).sort(),all.map(m=>m.id).sort());for(const m of all){assert.deepEqual(selectMilestones(lang,'all',m.id).map(x=>x.id),[m.id]);}}});
