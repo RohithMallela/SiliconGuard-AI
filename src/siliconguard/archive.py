@@ -37,7 +37,15 @@ def audit(archive, root, expected):
             with z.open(prefix + name) as stream:
                 if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
                     raise ValueError(f"content mismatch {name}")
-        metrics = read_json(z.read(prefix + "metrics.json"))
+        print(f"Archive integrity only. Matched {len(hashes)} final outputs.", flush=True)
+        raw = z.read(prefix + "metrics.json")
+        try:
+            metrics = read_json(raw)
+        except ValueError:
+            # Diagnostic only. The original parse exception must still fail this job.
+            for key, value in json.loads(raw).items():
+                print(json.dumps([key, str(value)]), flush=True)
+            raise
         if not isinstance(metrics, dict) or not metrics:
             raise ValueError("empty metrics")
     return metrics
@@ -47,7 +55,6 @@ if __name__ == "__main__":
     root = Path.cwd()
     record = read_json((root / "environment/alu-52853860316.json").read_bytes())
     metrics = audit(Path("alu-baseline-evidence.zip"), root, record)
-    print(f'Archive integrity only. Matched {len(record["final_hashes"])} final outputs.')
     print(json.dumps({k: v for k, v in metrics.items()
                       if k.startswith(("timing__", "design__", "power__", "ir__", "magic__",
                                        "klayout__", "route__", "netgen__", "antenna__"))

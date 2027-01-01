@@ -17,13 +17,13 @@ def test_strict_json(raw):
 
 
 @pytest.mark.parametrize("fault", [None, "digest", "content", "manifest", "member",
-                                   "golden", "log", "missing", "duplicate"])
+                                   "golden", "log", "missing", "duplicate", "infinite"])
 def test_audit(tmp_path, fault):
     root = tmp_path
     for name in ("rtl/sg_alu32/sg_alu32.v", "configs/designs/sg_alu32.json", "metrics"):
         p = root / name
         p.parent.mkdir(exist_ok=True, parents=True)
-        p.write_bytes(b'{"fixture":true}')
+        p.write_bytes(b'{"bad":Infinity}' if fault == "infinite" else b'{"fixture":true}')
     archive = root / "fixture.zip"
     digest = sha(root / "metrics")
     expected = dict(input_hashes={"config.json": digest, "sg_alu32.v": digest},
