@@ -2,7 +2,7 @@ name: Pinned physical baselines
 on:
   workflow_dispatch:
   push:
-    branches: ['sg/physical-20270101']
+    branches: ['sg/physical-20270101', 'sg/trials-20270101']
     paths:
       - '.github/workflows/physical.yml'
       - 'src/siliconguard/physical.py'
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        design: [sg_alu32, sg_mac]
+        design: ${{ fromJSON(github.event_name == 'push' && github.ref_name == 'sg/trials-20270101' && '["sg_rv32"]' || '["sg_alu32","sg_mac","sg_rv32"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 85
     steps:

@@ -60,13 +60,24 @@ def execute(design, output, tag="baseline"):
             versions[tool] = subprocess.check_output(prefix + [tool, arg], text=True, timeout=60).strip()
             print(tool, versions[tool], flush=True)
         record["versions"] = versions
-        if lock["openroad"] is not None and versions["openroad"] != lock["openroad"]:
+        if versions["yosys"] != lock["yosys"]:
+            raise ValueError("Yosys version mismatch")
+        if versions["openlane"].splitlines()[0] != "OpenLane v" + lock["openlane_pilot"]:
+            raise ValueError("OpenLane version mismatch")
+        if versions["openroad"] != lock["openroad"]:
             raise ValueError("OpenROAD version mismatch")
         command = prefix + ["openlane", "--manual-pdk", "--pdk", lock["pdk"],
                             "--run-tag", tag, "/work/config.json"]
         record["execution"] = run(command, work / "flow.log", timeout=4200)
         final = work / "runs" / tag / "final"
         files = inventory(final)
+        resolved = work / "runs" / tag / "resolved.json"
+        if resolved.is_file():
+            config = json.loads(resolved.read_bytes())
+            print("Resolved resizer settings", {k: val for k, val in config.items()
+                                                if "RESIZER" in k or "REPAIR" in k})
+        else:
+            print("Run files", [p.name for p in final.parent.iterdir() if p.is_file()])
         required = [f"gds/{design}.gds", f"odb/{design}.odb", f"nl/{design}.nl.v",
                     f"sdc/{design}.sdc", f"def/{design}.def", f"spice/{design}.spice",
                     "metrics.json", "metrics.csv"]
