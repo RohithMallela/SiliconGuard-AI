@@ -1,0 +1,42 @@
+name: Audit distinct ALU supply geometry independently
+on:
+  workflow_dispatch:
+  push:
+    branches: [sg/pdn-evidence-20270102]
+    paths: ["src/siliconguard/explicit_evidence.py", ".github/workflows/explicit-evidence.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the pinned workflow artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18441480610/zip" > geometry.zip
+      - name: Validate source locations and distinct rail voltage distributions
+        run: PYTHONPATH=src python3 -m siliconguard.explicit_evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-audit-${{ github.run_attempt }}
+          path: geometry-audit.json
+          retention-days: 7
+          if-no-files-found: error
