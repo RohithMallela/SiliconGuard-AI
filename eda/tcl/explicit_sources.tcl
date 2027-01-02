@@ -21,13 +21,24 @@ foreach name {VPWR VGND} {
                 set sites {}
                 set best_layer $level
             }
-            set x [expr {([$box xMin] + [$box xMax]) / (2.0*$dbu)}]
-            set y [expr {([$box yMin] + [$box yMax]) / (2.0*$dbu)}]
-            set span [expr {min([$box xMax]-[$box xMin], [$box yMax]-[$box yMin]) / double($dbu)}]
-            if {$span > 0} {lappend sites [list $x $y [expr {min($span, 2.0)}]]}
+            set width [expr {[$box xMax]-[$box xMin]}]
+            set height [expr {[$box yMax]-[$box yMin]}]
+            if {$width <= 0 || $height <= 0} {continue}
+            set size [expr {min($width/double($dbu), $height/double($dbu), 2.0)}]
+            # Long straps have several valid sites even when their centers
+            # share one coordinate. Keep the contact inside the strap.
+            foreach fraction {0.25 0.5 0.75} {
+                set xt [expr {$width >= $height ? $fraction : 0.5}]
+                set yt [expr {$height > $width ? $fraction : 0.5}]
+                set x [expr {([$box xMin] + $width*$xt) / double($dbu)}]
+                set y [expr {([$box yMin] + $height*$yt) / double($dbu)}]
+                lappend sites [list $x $y $size]
+            }
         }
     }
-    set sites [lsort -real -unique -index 0 $sites]
+    set x_sites [lsort -real -unique -index 0 [lsort -real -index 1 $sites]]
+    set y_sites [lsort -real -unique -index 1 [lsort -real -index 0 $sites]]
+    set sites [expr {[llength $x_sites] >= 3 ? $x_sites : $y_sites}]
     if {[llength $sites] < 3} {error "insufficient distinct upper-metal source positions $name"}
     switch $pattern {
         west {set chosen [list [lindex $sites 0]]}
