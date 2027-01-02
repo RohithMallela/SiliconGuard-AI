@@ -1,0 +1,70 @@
+name: Independent partitioned MAC and RV32I equivalence
+on:
+  workflow_dispatch:
+  push:
+    branches: [sg/partitioned-proof-20270102]
+    paths: ["eda/independent_eqy.py", "src/siliconguard/partitioned_eqy.py", ".github/workflows/partitioned-proof.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        design: [sg_mac, sg_rv32]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned PDK manager
+        run: python -m pip install volare==0.20.6
+      - name: Install the frozen PDK
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: volare enable --pdk sky130 "$(jq -er .pdk_revision environment/toolchain.lock.json)"
+      - name: Fetch the pinned OpenLane image
+        run: docker pull "$(jq -er .container_digest environment/toolchain.lock.json)"
+      - name: Fetch frozen routed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESIGN: ${{ matrix.design }}
+        run: |
+          set -euo pipefail
+          case "$DESIGN" in
+            sg_mac) archive=18406195092 ;;
+            sg_rv32) archive=18406082846 ;;
+            *) exit 1 ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$archive/zip" > design.zip
+      - name: Prove archived netlist equivalence with the pinned EQY strategies
+        run: PYTHONPATH=src python -m siliconguard.partitioned_eqy ${{ matrix.design }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: partitioned-proof-${{ matrix.design }}-${{ github.run_attempt }}
+          path: |
+            evidence/partitioned/eqy.log
+            evidence/partitioned/proof-inputs.json
+            evidence/partitioned/proof/verdict.json
+            evidence/partitioned/proof/scratch/logfile.txt
+            evidence/partitioned/proof/scratch/partitions/*.json
+          retention-days: 7
+          if-no-files-found: error
