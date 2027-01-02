@@ -57,7 +57,7 @@ module tb;
                     if (data_gate !== data_rtl) $fatal(1,"store mismatch at pc=%h",pc_rtl);
                     case (addr_gate)
                         0: if (data_gate !== 15) $fatal(1,"incorrect loop result");
-                        4: if (data_gate !== ($signed({{24{memory_word[31]}},memory_word[31:24]}) >>> 3))
+                        4: if (data_gate !== {{27{memory_word[31]}},memory_word[31:27]})
                                $fatal(1,"incorrect sign extension or shift");
                         8: if (data_gate !== 40) $fatal(1,"incorrect link");
                         default: $fatal(1,"unexpected store");
