@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+read_liberty -ignore_miss_func -ignore_miss_dir cells.lib
+read_verilog -nooverwrite physical_only.v
+write_verilog -noattr cells.v

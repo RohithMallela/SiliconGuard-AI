@@ -3,6 +3,7 @@
 read_verilog golden.v
 hierarchy -check -top sg_alu32
 proc
+memory_map
 opt
 rename sg_alu32 gold
 design -stash reference

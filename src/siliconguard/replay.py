@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 from .artifacts import Store, inventory, sha
 from .physical import ROOT, PDK, checked_lock, container
-from .runner import run
+from .runner import DESIGNS, run
 from .strict import read_json
 
 RC = ("nom", "min", "max")
@@ -58,6 +58,8 @@ def grids(config):
 
 
 def measure(final, design, out):
+    if design not in DESIGNS:
+        raise ValueError("unsupported replay design")
     lock = checked_lock()
     out.mkdir(parents=True, exist_ok=False)
     work = out.parent / "sandbox"
@@ -104,22 +106,22 @@ def measure(final, design, out):
         except (RuntimeError, OSError):
             failed.append(name)
         print(name, log.read_text(errors="replace")[-1750:])
-    if design == "sg_alu32":
-        netlist = (work / "final/nl/sg_alu32.nl.v").read_text()
-        print("Mapped cell types", sorted(set(re.findall(r"sky130_\w+__\w+", netlist))))
-        shutil.copyfile(ROOT / "rtl/sg_alu32/sg_alu32.v", work / "golden.v")
-        shutil.copyfile(ROOT / "eda/physical_only.v", work / "physical_only.v")
-        shutil.copyfile(ROOT / "eda/equivalence.ys", work / "equivalence.ys")
-        shutil.copyfile(PDK / "sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
-                        work / "cells.lib")
-        log = out / "equivalence.log"
-        try:
-            run(prefix + ["yosys", "-s", "equivalence.ys"], log, timeout=360)
-            if "Equivalence successfully proven!" not in log.read_text():
-                raise RuntimeError("proof marker missing")
-        except RuntimeError:
-            failed.append("equivalence")
-        print(log.read_text(errors="replace")[-1800:])
+    netlist = (work / f"final/nl/{design}.nl.v").read_text()
+    print("Mapped cell types", sorted(set(re.findall(r"sky130_\w+__\w+", netlist))))
+    shutil.copyfile(ROOT / "rtl" / design / f"{design}.v", work / "golden.v")
+    shutil.copyfile(ROOT / "eda/physical_only.v", work / "physical_only.v")
+    (work / "equivalence.ys").write_text(
+        (ROOT / "eda/equivalence.ys").read_text().replace("sg_alu32", design))
+    shutil.copyfile(PDK / "sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
+                    work / "cells.lib")
+    log = out / "equivalence.log"
+    try:
+        run(prefix + ["yosys", "-s", "equivalence.ys"], log, timeout=560)
+        if "Equivalence successfully proven!" not in log.read_text():
+            raise RuntimeError("proof marker missing")
+    except RuntimeError:
+        failed.append("equivalence")
+    print(log.read_text(errors="replace")[-1800:])
     if inventory(work / "final") != store.verify(key) or inventory(final) != store.verify(key):
         raise ValueError("snapshot drift")
     manifest = dict(design=design, revision=os.environ["GITHUB_SHA"], checkpoint=key,

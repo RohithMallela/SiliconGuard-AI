@@ -3,6 +3,7 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
+import shutil
 import sys
 from zipfile import ZipFile
 
@@ -71,7 +72,7 @@ def inspect_metrics(raw):
             "power_w": power, "nominal_drop_v": drop}
 
 
-def read_bundle(archive, design, expected):
+def read_bundle(archive, design, expected, *, final=None):
     if sha(archive) != expected["sha256"]:
         raise ValueError("wrong ZIP digest")
     with ZipFile(archive) as z:
@@ -101,6 +102,15 @@ def read_bundle(archive, design, expected):
             config = json.loads(z.read(resolved))
             print("Resolved repair settings", {k: v for k, v in config.items()
                                                if "RESIZER" in k or "REPAIR" in k})
+        if final is not None:
+            final.mkdir(parents=True, exist_ok=False)
+            for name in expected["final_hashes"]:
+                destination = final / name
+                if not destination.resolve().is_relative_to(final.resolve()):
+                    raise ValueError("archive path outside staging")
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(prefix + name) as src, destination.open("xb") as dst:
+                    shutil.copyfileobj(src, dst)
         return inspect_metrics(z.read(prefix + "metrics.json"))
 
 
