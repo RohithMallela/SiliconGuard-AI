@@ -33,7 +33,7 @@ def main():
             try:
                 run(command, out, timeout=180)
                 raw = out.read_text()
-                if "SG_LIMITS_END" not in raw.splitlines() or "[ERROR" in raw:
+                if "SG_PATH_DIAGNOSTICS_END" not in raw.splitlines() or "[ERROR" in raw:
                     raise RuntimeError("missing diagnostics")
                 results[name] = "RECORDED"
             except RuntimeError:
