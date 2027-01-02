@@ -1,0 +1,54 @@
+name: Split clock leaves and reroute isolated ALU forks
+on:
+  workflow_dispatch:
+  push:
+    branches: [sg/clock-topology-20270102]
+    paths: ["eda/tcl/split_clock_leaves.tcl", "src/siliconguard/clock_topology.py", ".github/workflows/clock-topology.yml"]
+permissions:
+  contents: read
+jobs:
+  resume:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned PDK manager
+        run: python -m pip install volare==0.20.6
+      - name: Install the frozen PDK
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: volare enable --pdk sky130 "$(jq -er .pdk_revision environment/toolchain.lock.json)"
+      - name: Fetch the pinned OpenLane image
+        run: docker pull "$(jq -er .container_digest environment/toolchain.lock.json)"
+      - name: Fork the same CTS database, edit fixed clock branches and reroute
+        run: PYTHONPATH=src python -m siliconguard.clock_topology
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clock-topology-evidence-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            evidence/topology/*.log
+            evidence/topology/topology.json
+            evidence/topology/*/screen.json
+            evidence/topology/*/runs/routed/final/**
+            evidence/topology/split/repaired.*
+            evidence/topology/split/repair-state.json
