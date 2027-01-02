@@ -1,0 +1,45 @@
+name: Verify cross-run ALU reproduction
+on:
+  workflow_dispatch:
+  push:
+    branches: [sg/integration-20270101]
+    paths: ['src/siliconguard/reproduce.py', '.github/workflows/reproduction.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the original and the repeat run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download evidence-alu-52853860316 --repo "$GITHUB_REPOSITORY" --pattern alu-baseline-evidence.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18405317703/zip" > bundle.zip
+      - name: Compare archive bytes, input records, checks and dashboard evidence
+        run: PYTHONPATH=src python3 -m siliconguard.reproduce
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reproduction-${{ github.run_attempt }}
+          path: reproduction.json
+          retention-days: 7
+          if-no-files-found: error

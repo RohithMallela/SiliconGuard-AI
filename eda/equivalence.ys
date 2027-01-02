@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# Inputs are staged by replay.py from the frozen checkout and routed artifacts.
+read_verilog golden.v
+hierarchy -check -top sg_alu32
+proc
+memory_map
+opt
+rename sg_alu32 gold
+design -stash reference
+read_liberty -ignore_miss_func -ignore_miss_dir cells.lib
+# Non-signal physical-only cells. Any attempted connection is a hierarchy error.
+read_verilog -nooverwrite physical_only.v
+read_verilog final/nl/sg_alu32.nl.v
+hierarchy -check -top sg_alu32
+proc
+flatten
+opt_clean
+rename sg_alu32 gate
+design -copy-from reference gold
+equiv_make gold gate equiv
+hierarchy -check -top equiv
+opt_clean
+equiv_simple -seq 3
+equiv_induct -seq 4
+equiv_status -assert

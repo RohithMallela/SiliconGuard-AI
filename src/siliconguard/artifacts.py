@@ -49,6 +49,8 @@ class Store:
     def restore(self,key,destination):
         expected=self.verify(key); dest=Path(destination).absolute()
         if dest.exists() or dest.is_symlink(): raise FileExistsError(dest)
+        if dest.resolve().is_relative_to(self.root):
+            raise ValueError('restore must be outside the checkpoint store')
         dest.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
             staging=Path(tmp)/'restored'; shutil.copytree(self._path(key)/'files',staging,symlinks=True)

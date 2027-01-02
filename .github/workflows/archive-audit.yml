@@ -1,0 +1,39 @@
+name: Preserved ALU integrity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/archive-audit.yml'
+      - 'src/siliconguard/archive.py'
+      - 'src/siliconguard/strict.py'
+      - 'environment/alu-52853860316.json'
+      - 'rtl/sg_alu32/sg_alu32.v'
+      - 'configs/designs/sg_alu32.json'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the preserved archive from this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download evidence-alu-52853860316 --repo "$GITHUB_REPOSITORY" --pattern alu-baseline-evidence.zip
+      - name: Validate archive, golden inputs and each original output
+        run: PYTHONPATH=src python3 -m siliconguard.archive

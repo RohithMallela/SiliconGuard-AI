@@ -1,0 +1,52 @@
+name: Screen original pinned physical runs
+on:
+  workflow_dispatch:
+  push:
+    branches: [sg/integration-20270101]
+    paths:
+      - '.github/workflows/baseline-screen.yml'
+      - 'src/siliconguard/measurements.py'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        design: [sg_alu32, sg_mac]
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - name: Download immutable run artifact by ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DESIGN: ${{ matrix.design }}
+        run: |
+          set -euo pipefail
+          id=$(jq -er --arg design "$DESIGN" '.[$design].id' environment/physical-53148869869.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > bundle.zip
+      - name: Verify every file and screen every corner
+        run: PYTHONPATH=src python3 -m siliconguard.measurements ${{ matrix.design }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-screen-${{ matrix.design }}
+          path: screen.json
+          retention-days: 7
+          if-no-files-found: error

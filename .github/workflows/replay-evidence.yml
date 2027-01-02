@@ -1,0 +1,45 @@
+name: Verify archived ALU replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [sg/independent-20270102]
+    paths:
+      - '.github/workflows/replay-evidence.yml'
+      - 'src/siliconguard/replay_evidence.py'
+      - 'environment/replay-53150101224.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the pinned workflow artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18405918026/zip" > replay.zip
+      - name: Verify manifest, path evidence, netlist proof and rail voltages
+        run: PYTHONPATH=src python3 -m siliconguard.replay_evidence replay.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-observations-${{ github.run_attempt }}
+          path: observations.json
+          retention-days: 7
+          if-no-files-found: error

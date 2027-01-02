@@ -4,7 +4,7 @@ from pathlib import Path
 from .artifacts import inventory,sha
 
 TOOLS=('python3','tclsh','iverilog','vvp','yosys','openroad','openlane','magic','netgen','klayout','docker','nix')
-DESIGNS={'sg_alu32','sg_mac'}
+DESIGNS={'sg_alu32','sg_mac','sg_rv32'}
 
 def doctor(): return {name:shutil.which(name) for name in TOOLS}
 

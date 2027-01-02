@@ -27,10 +27,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get update && sudo apt-get install -y iverilog tcl
+      - run: sudo apt-get update && sudo apt-get install -y iverilog tcl yosys
       - run: python -m pip install pytest==9.0.2
       - run: python -m pytest -q --junitxml=software-tests.xml
-      - run: make sim-alu sim-mac
+      - run: make sim-alu sim-mac sim-rv32
+      - name: Check synthesizability and hierarchy
+        run: |
+          for design in sg_alu32 sg_mac sg_rv32; do
+            yosys -l "evidence/$design.log" -q -p "read_verilog rtl/$design/$design.v; synth -top $design; check -assert"
+          done
+      - name: Check retirement and accumulator wrap regressions
+        run: |
+          grep -F '4096 generated cycles' evidence/sim-alu/simulation.log
+          grep -F '262145 wrap cycles' evidence/sim-mac/simulation.log
+      - name: Check dashboard model on branches too
+        run: node --test dashboard/tests/*.test.mjs && node --check dashboard/site/app.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
