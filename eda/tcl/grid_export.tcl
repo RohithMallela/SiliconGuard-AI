@@ -2,12 +2,14 @@
 # Export a complete DC circuit under the same nominal excitation as PDNSim.
 source replay.tcl
 help write_pg_spice
-foreach net {VPWR VGND} {
-    set v [expr {$net eq "VPWR" ? 1.8 : 0.0}]
+set source_type $::env(SG_EXPORT_SOURCE)
+if {$source_type ni {FULL BUMPS STRAPS}} {error "unrecognized source option"}
+set nets {VPWR VGND}
+set_pdnsim_net_voltage -net VPWR -voltage 1.8 -corner tt_025C_1v80
+set_pdnsim_net_voltage -net VGND -voltage 0 -corner tt_025C_1v80
+foreach net $nets {
     check_power_grid -net $net
-    set_pdnsim_net_voltage -net $net -voltage $v -corner tt_025C_1v80
-    analyze_power_grid -net $net -corner tt_025C_1v80 -source_type BUMPS -voltage_file $net.csv
-    write_pg_spice -net $net -corner tt_025C_1v80 -source_type BUMPS $net.sp
-    if {![file exists $net.sp] || [file size $net.sp] == 0} {error "empty power grid export"}
+    write_pg_spice -net $net -corner tt_025C_1v80 -source_type $source_type $net.$source_type.sp
+    if {![file exists $net.$source_type.sp] || [file size $net.$source_type.sp] == 0} {error "empty power grid export"}
     puts "SG_PDN_EXPORTED $net"
 }

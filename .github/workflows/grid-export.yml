@@ -50,7 +50,7 @@ jobs:
           path: |
             evidence/grid-export/*.sp
             evidence/grid-export/*.csv
-            evidence/grid-export/export.log
+            evidence/grid-export/export-*.log
             evidence/grid-export/record.json
           retention-days: 7
           if-no-files-found: error
