@@ -1,0 +1,57 @@
+name: Independent GDSII DRC and LVS
+on:
+  workflow_dispatch:
+  push:
+    branches: [sg/independent-20270102]
+    paths: ["eda/layout_checks.py", "src/siliconguard/layout_checks.py", ".github/workflows/layout-checks.yml"]
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact revision with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) format=sha256 ;;
+            40) format=sha1 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format" .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned PDK manager
+        run: python -m pip install volare==0.20.6
+      - name: Install the frozen PDK
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: volare enable --pdk sky130 "$(jq -er .pdk_revision environment/toolchain.lock.json)"
+      - name: Fetch the pinned OpenLane image
+        run: docker pull "$(jq -er .container_digest environment/toolchain.lock.json)"
+      - name: Retrieve preserved design
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download evidence-alu-52853860316 --repo "$GITHUB_REPOSITORY" --pattern alu-baseline-evidence.zip
+      - name: Re-extract GDSII, run both DRC decks and compare powered connectivity
+        run: PYTHONPATH=src python -m siliconguard.layout_checks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-layout-checks-${{ github.run_attempt }}
+          path: |
+            evidence/layout/physical-checks.log
+            evidence/layout/proof-inputs.json
+            evidence/layout/physical-checks/result.json
+            evidence/layout/physical-checks/*/reports/**
+            evidence/layout/physical-checks/*/state_out.json
+          retention-days: 7
+          if-no-files-found: error
